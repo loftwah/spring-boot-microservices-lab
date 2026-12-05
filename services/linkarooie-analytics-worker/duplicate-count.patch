@@ -1,0 +1,22 @@
+diff --git a/services/linkarooie-analytics-worker/src/main/java/com/linkarooie/analyticsworker/AnalyticsWorker.java b/services/linkarooie-analytics-worker/src/main/java/com/linkarooie/analyticsworker/AnalyticsWorker.java
+index 7bf2be7..d636b24 100644
+--- a/services/linkarooie-analytics-worker/src/main/java/com/linkarooie/analyticsworker/AnalyticsWorker.java
++++ b/services/linkarooie-analytics-worker/src/main/java/com/linkarooie/analyticsworker/AnalyticsWorker.java
+@@ -33,16 +33,12 @@ class AnalyticsListener {
+     @Transactional
+     public void accept(String delivery) {
+         AnalyticsEvent event = json.readValue(delivery, AnalyticsEvent.class);
+-        int inserted = database.update("""
++        database.update("""
+             INSERT INTO analytics_events (tenant_id, event_id, profile_id, occurred_on, event_type)
+             VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT (tenant_id, event_id) DO NOTHING
+             """, event.tenantId(), event.eventId(), event.profileId(), event.occurredOn(), event.eventType());
+
+-        if (inserted == 0) {
+-            return;
+-        }
+-
+         database.update("""
+             INSERT INTO profile_analytics_daily (tenant_id, profile_id, occurred_on, event_count)
+             VALUES (?, ?, ?, 1)
